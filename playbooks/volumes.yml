@@ -109,7 +109,7 @@
             state: directory
             owner: "{{ omit if (volume.name == _meta_volume) else _gluster_owner_user }}"
             group: "{{ omit if (volume.name == _meta_volume) else _gluster_owner_group }}"
-            mode: "{{ omit if (volume.name == _meta_volume) else ( _gluster_directory_mode | int ) }}"
+            mode: "{{ omit if (volume.name == _meta_volume) else (_gluster_directory_mode | int) }}"
           vars:
             _meta_volume: "{{ gluster_meta_volume.name }}"
             volume: "{{ item.0 }}"
@@ -120,7 +120,7 @@
           when: inventory_hostname in _gluster_server_masters
 
         - name: Get gluster volume status
-          pokerops.gluster.volume.status:
+          pokerops.gluster.volume_status:
           register: _gluster_volumes_status
 
         - name: Verify gluster volume status

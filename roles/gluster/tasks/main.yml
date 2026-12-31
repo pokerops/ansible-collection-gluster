@@ -4,7 +4,7 @@
     manager: auto
 
 - name: Get gluster server installation status
-  when: gluster_server_package_name in packages
+  when: gluster_server_package_name in ansible_facts.packages
   block:
     - name: Query installed gluster server package version
       ansible.builtin.shell:
@@ -18,7 +18,7 @@
         gluster_server_installed: true
 
 - name: Get target gluster server package version
-  when: not gluster_server_package_name in packages
+  when: not gluster_server_package_name in ansible_facts.packages
   block:
     - name: Query available gluster server package
       ansible.builtin.shell:
@@ -51,7 +51,7 @@
   ansible.builtin.debug:
     msg: "{{ _gluster_package | map(attribute='version') | first }}"
   vars:
-    _gluster_package: "{{ packages[gluster_server_package_name] }}"
+    _gluster_package: "{{ ansible_facts.packages[gluster_server_package_name] }}"
 
 - name: Manage gluster service
   ansible.builtin.service:
@@ -59,7 +59,7 @@
     state: "{{ 'restarted' if _changed else 'started' }}"
     enabled: true
   vars:
-    _gluster_package: "{{ packages[gluster_server_package_name] }}"
+    _gluster_package: "{{ ansible_facts.packages[gluster_server_package_name] }}"
     _gluster_installed: "{{ gluster_server_installed | bool }}"
     _gluster_installed_target: "{{ _gluster_package | map(attribute='version') | first }}"
     _changed: "{{ _gluster_installed_target != gluster_package_version_target }}"

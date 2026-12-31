@@ -15,7 +15,7 @@
 
         - name: End play for offline hosts
           ansible.builtin.meta: end_host
-          when: not gluster_service_name in services
+          when: not gluster_service_name in ansible_facts.services
 
         - name: Query pool list
           pokerops.gluster.pool_list:

@@ -2,7 +2,6 @@ import re
 import socket
 
 from ansible.module_utils.basic import AnsibleModule
-from ansible.module_utils.common.validation import safe_eval
 from glustercli.cli.peer import detach, pool, probe
 from glustercli.cli.utils import GlusterCmdException
 

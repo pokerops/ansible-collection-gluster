@@ -23,11 +23,11 @@
           ansible.builtin.service_facts:
 
         - name: Manage gluster status check tasks
-          when: gluster_service_name in services
+          when: gluster_service_name in ansible_facts.services
           block:
             - name: Verify gluster service status
               ansible.builtin.assert:
-                that: services[gluster_service_name].state | lower == 'running'
+                that: ansible_facts.services[gluster_service_name].state | lower == 'running'
 
             - name: Query pool list
               pokerops.gluster.pool_list:
@@ -248,6 +248,7 @@
             _volumes_num: "{{ _target_volumes | length }}"
             _volumes_default: "{{ [_volume_defaults] * _volumes_num | int }}"
             _target_volumes_overwritten: "{{ _volumes_default | zip(_target_volumes) | map('combine') }}"
+          tags: skip_ansible_lint
 
         - name: Debug gluster volume
           ansible.builtin.debug:
@@ -282,7 +283,7 @@
             _map_join: "nephelaiio.plugins.map_join"
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_georeplica_user.name }}"
           vars:
             _slaves: "{{ _gluster_server_slaves_all }}"

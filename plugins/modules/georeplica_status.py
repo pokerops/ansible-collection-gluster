@@ -1,12 +1,11 @@
-from ansible.module_utils.common.validation import safe_eval
 from ansible.module_utils.basic import AnsibleModule
+from glustercli.cli.georep import status
 from glustercli.cli.utils import GlusterCmdException
-from glustercli.cli.georep import create
 
 DOCUMENTATION = """
-    module: create
-    short_description: Custom plugin to create gluster geo replication sessions
-    description: Custom plugin to create gluster geo replication sessions
+    module: georeplica_status
+    short_description: Custom plugin to get gluster geo replication status
+    description: Custom plugin to get gluster geo replication status
     options:
         primary_volume:
             description: Name of the primary volume
@@ -24,23 +23,15 @@ DOCUMENTATION = """
             description: Name of the secondary user
             required: true
             type: str
-        force:
-            description: Force gluster geo replication session stop
-            required: false
-            type: bool
-        push_pem:
-            description: Enable push pem for session
-            required: false
-            type: bool
-        no_verify:
-            description: Disable verify session
-            required: false
-            type: bool
-        ssh_port:
-            description: SSH port connection for session
-            required: false
-            type: str
 """
+
+
+def session_is_healthy(session_entries):
+    return all(
+        entry.get("status", "").strip().lower() in ("active", "passive")
+        for entry in session_entries
+    )
+
 
 def run_module():
 
@@ -49,53 +40,73 @@ def run_module():
         "secondary_host": {"default": None, "type": "str"},
         "secondary_volume": {"default": None, "type": "str"},
         "secondary_user": {"required": True, "type": "str"},
-        "push_pem": {"default": True, "type": "bool"},
-        "no_verify": {"default": False, "type": "bool"},
-        "ssh_port": {"default": "22", "type": "str"},
-        "force": {"default": False, "type": "bool"}
     }
 
-    module = AnsibleModule(
-        argument_spec=module_args,
-        supports_check_mode=False
-    )
-
     params = {}
+
+    module = AnsibleModule(argument_spec=module_args, supports_check_mode=False)
 
     for key, value in module_args.items():
         params[key] = module.params[key]
 
     try:
+        georep_status = status(**params)
+        flattened_status = [
+            session
+            for sessions in georep_status
+            for session in sessions
+            if session.get("status", "").lower() != "offline"
+        ]
         result = dict(
-            changed=True,
-            msg="Command executed successfully",
-            result=create(**params)
+            changed=False, msg="Command executed successfully", results=flattened_status
         )
+
         module.exit_json(**result)
 
     except FileNotFoundError as e:
-        if 'gluster' in str(e):
+        if "gluster" in str(e):
             module.fail_json(
                 changed=False,
                 msg="",
                 stderr="GlusterFS CLI not found: is Gluster installed?",
-                result=""
+                result=[],
             )
         else:
             module.fail_json(msg=f"File not found: {str(e)}", changed=False)
 
     except GlusterCmdException as e:
         rc, out, err = e.args[0]
+
+        out = out.strip() if out else ""
+        err = err.strip() if err else ""
+
+        if rc == 2 and (
+            "geo-replication command failed" in out.lower()
+            or "geo-replication command failed" in err.lower()
+        ):
+            module.exit_json(
+                changed=False,
+                msg="No geo-replication sessions exist",
+                results=[],
+                debug={
+                    "rc": rc,
+                    "stdout": out.strip(),
+                    "stderr": err.strip() if err else "",
+                },
+            )
+
         module.fail_json(
-            msg=f"Gluster command failed: {err.strip()}",
+            msg="Gluster command failed unexpectedly",
             rc=rc,
             stdout=out,
             stderr=err,
-            changed=False
+            changed=False,
         )
+
 
 def main():
     run_module()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

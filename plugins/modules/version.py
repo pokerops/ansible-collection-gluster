@@ -1,7 +1,6 @@
-from ansible.module_utils.common.validation import safe_eval
 from ansible.module_utils.basic import AnsibleModule
-from glustercli.cli.utils import GlusterCmdException
 from glustercli.cli.gluster_version import glusterfs_version
+from glustercli.cli.utils import GlusterCmdException
 
 DOCUMENTATION = """
     module: version
@@ -9,28 +8,27 @@ DOCUMENTATION = """
     description: Get gluster version
 """
 
+
 def run_module():
     module_args = {}
 
-    module = AnsibleModule(
-        argument_spec=module_args
-    )
+    module = AnsibleModule(argument_spec=module_args)
 
     try:
         result = dict(
             changed=False,
             msg="Command executed successfully",
-            result=glusterfs_version().split(' ')[1]
+            result=glusterfs_version().split(" ")[1],
         )
         module.exit_json(**result)
 
     except FileNotFoundError as e:
-        if 'gluster' in str(e):
+        if "gluster" in str(e):
             module.fail_json(
                 changed=False,
                 msg="",
                 stderr="GlusterFS CLI not found: is Gluster installed?",
-                result=""
+                result="",
             )
         else:
             module.fail_json(msg=f"File not found: {str(e)}", changed=False)
@@ -42,11 +40,13 @@ def run_module():
             rc=rc,
             stdout=out,
             stderr=err,
-            changed=False
+            changed=False,
         )
+
 
 def main():
     run_module()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()
