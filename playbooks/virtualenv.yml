@@ -16,7 +16,7 @@
           - "python3-pip"
           - "{{ _package }}"
       vars:
-        _package: "{{ (ansible_os_family == 'Debian') | ternary('virtualenv', 'python-virtualenv') }}"
+        _package: "{{ (ansible_facts.os_family == 'Debian') | ternary('virtualenv', 'python-virtualenv') }}"
 
     - name: Create virtualenv
       ansible.builtin.file:
@@ -37,6 +37,12 @@
         name: "glustercli"
         virtualenv: "{{ _virtualenv_path }}"
 
+    - name: Record python interpreter path
+      ansible.builtin.set_fact:
+        _environment_python: "{{ ansible_facts.python.executable }}"
+      delegate_to: localhost
+      delegate_facts: true
+
     - name: Change python interpreter
       ansible.builtin.set_fact:
         ansible_python_interpreter: "{{ _virtualenv_python }}"
@@ -51,6 +57,10 @@
     - name: End play when destroying virtualenv is not required
       ansible.builtin.meta: end_play
       when: gluster_virtualenv_manage | default('true') | bool
+
+    - name: Restore python interpreter
+      ansible.builtin.set_fact:
+        ansible_python_interpreter: "{{ hostvars['localhost']['_environment_python'] }}"
 
     - name: Destroy virtualenv
       ansible.builtin.file:

@@ -39,7 +39,7 @@
           tags: skip_ansible_lint
           block:
             - name: Get gluster geo replication status
-              pokerops.gluster.georeplication.status:
+              pokerops.gluster.georeplica_status:
                 secondary_user: "{{ _gluster_user }}"
               register: _georeplica_status
               changed_when: false
@@ -228,7 +228,7 @@
             _keygen_status_failures: "{{ _keys | rejectattr('keygen_status', 'equalto', 'OK') }}"
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           register: _georeplica_status
           changed_when: false
@@ -274,7 +274,7 @@
           when: _gluster_sessions_create | length == 0
 
         - name: Create geo replication session
-          pokerops.gluster.georeplication.create:
+          pokerops.gluster.georeplica_create:
             primary_volume: "{{ _volume }}"
             secondary_volume: "{{ _volume }}"
             secondary_host: "{{ _replica }}"
@@ -297,7 +297,7 @@
             _status: "{{ _georeplica_create.results | default([]) }}"
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _results: "{{ _georeplica_status.results | default([]) }}"
@@ -326,7 +326,7 @@
             _failing: "{{ _sessions | selectattr('status', 'equalto', 'Faulty') }}"
 
         - name: Configure geo replication meta volume
-          pokerops.gluster.georeplication.config_set:
+          pokerops.gluster.georeplica_config_set:
             primary_volume: "{{ _volume }}"
             secondary_volume: "{{ _volume }}"
             secondary_host: "{{ _replica }}"
@@ -384,7 +384,7 @@
           tags: skip_ansible_lint
 
         - name: Start gluster geo replication sessions
-          pokerops.gluster.georeplication.start:
+          pokerops.gluster.georeplica_start:
             primary_volume: "{{ _volume }}"
             secondary_volume: "{{ _volume }}"
             secondary_host: "{{ _replica }}"

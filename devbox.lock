@@ -1,6 +1,54 @@
 {
   "lockfile_version": "1",
   "packages": {
+    "actionlint@latest": {
+      "last_modified": "2026-12-29T14:48:51Z",
+      "resolved": "github:NixOS/nixpkgs/6c59ec34264d197018d9025e28ee7dbfca99c74b#actionlint",
+      "source": "devbox-search",
+      "version": "1.7.12",
+      "systems": {
+        "aarch64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/ycxwqplvpr2minixyka2xrsxz73w28vg-actionlint-1.7.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/ycxwqplvpr2minixyka2xrsxz73w28vg-actionlint-1.7.12"
+        },
+        "aarch64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/908wvcmmnm428i5fnmfyphndy12jdy9p-actionlint-1.7.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/908wvcmmnm428i5fnmfyphndy12jdy9p-actionlint-1.7.12"
+        },
+        "x86_64-darwin": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/w4rjv0ikr5r5x54w758c8ck2016nmzsx-actionlint-1.7.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/w4rjv0ikr5r5x54w758c8ck2016nmzsx-actionlint-1.7.12"
+        },
+        "x86_64-linux": {
+          "outputs": [
+            {
+              "name": "out",
+              "path": "/nix/store/v47d1yhz6ql01al8qw8yq5ipvngixjcs-actionlint-1.7.12",
+              "default": true
+            }
+          ],
+          "store_path": "/nix/store/v47d1yhz6ql01al8qw8yq5ipvngixjcs-actionlint-1.7.12"
+        }
+      }
+    },
     "expect@latest": {
       "last_modified": "2026-05-21T08:15:18Z",
       "resolved": "github:NixOS/nixpkgs/4a29d733e8a7d5b824c3d8c958a946a9867b3eb2#expect",

@@ -21,12 +21,12 @@
 
         - name: Debug gluster service status
           ansible.builtin.debug:
-            msg: "{{ services[gluster_service_name] }}"
+            msg: "{{ ansible_facts.services[gluster_service_name] }}"
 
         - name: Verify service run status
           ansible.builtin.fail:
             msg: "gluster service is running"
-          when: services[gluster_service_name].state not in ["inactive", "stopped"]
+          when: ansible_facts.services[gluster_service_name].state not in ["inactive", "stopped"]
 
       always:
         - name: Destroy virtualenv

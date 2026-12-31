@@ -50,8 +50,8 @@
         - name: Verify gluster service status
           ansible.builtin.assert:
             that:
-              - gluster_service_name in services
-              - services[gluster_service_name].state | lower == 'running'
+              - gluster_service_name in ansible_facts.services
+              - ansible_facts.services[gluster_service_name].state | lower == 'running'
 
         - name: Query pool list
           pokerops.gluster.pool_list:
@@ -84,7 +84,7 @@
             _query: "{{ _members_overwritten | rejectattr('connected', 'equalto', 'Connected') }}"
 
         - name: Get volume statuses
-          pokerops.gluster.volume.info:
+          pokerops.gluster.volume_info:
           register: _member_query
           changed_when: false
 
@@ -126,6 +126,7 @@
       ansible.builtin.copy:
         content: "Test file content"
         dest: "{{ _mount }}/{{ _log_file }}"
+        mode: "0777"
       vars:
         _mount: "{{ item.mount }}"
       loop_control:

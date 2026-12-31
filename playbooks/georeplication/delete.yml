@@ -30,7 +30,7 @@
           when: (not inventory_hostname == (gluster_target_members | first))
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           register: _georeplica_status
           changed_when: false
@@ -95,7 +95,7 @@
             _sessions: "{{ _gluster_georeplica_sessions }}"
 
         - name: Stop gluster geo replication sessions
-          pokerops.gluster.georeplication.stop:
+          pokerops.gluster.georeplica_stop:
             primary_volume: "{{ _volume }}"
             secondary_volume: "{{ _volume }}"
             secondary_host: "{{ _replica }}"
@@ -117,7 +117,7 @@
             _status: "{{ _georeplica_stop.results | default([]) }}"
 
         - name: Delete geo replication session
-          pokerops.gluster.georeplication.delete:
+          pokerops.gluster.georeplica_delete:
             primary_volume: "{{ _volume }}"
             secondary_volume: "{{ _volume }}"
             secondary_host: "{{ _replica }}"
@@ -139,7 +139,7 @@
             _status: "{{ _georeplica_delete.results | default([]) }}"
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _results: "{{ _georeplica_status.results | default([]) }}"
@@ -182,7 +182,7 @@
           when: _orphans | length == 0
 
         - name: Reset geo replication indexing in orphan masters
-          pokerops.gluster.volume.optreset:
+          pokerops.gluster.volume_optreset:
             volname: "{{ _volume }}"
             opt: "geo-replication.indexing"
             force: True

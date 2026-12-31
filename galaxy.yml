@@ -1,7 +1,7 @@
 ---
 namespace: pokerops
 name: gluster
-version: 0.1.6
+version: 0.2.0
 readme: README.md
 authors:
   - Carlos Gonzalez <43476850+carlosgo13@users.noreply.github.com>
@@ -9,7 +9,7 @@ description: Gluster collection
 license:
   - MIT
 tags:
-  - gluster
+  - application
 dependencies:
   "nephelaiio.plugins": "*"
 repository: http://github.com/pokerops/ansible-collection-gluster
@@ -19,3 +19,7 @@ issues: http://github.com/pokerops/ansible-collection-gluster/issues
 build_ignore:
   - .devbox
   - .venv
+  - .venv
+  - .ansible
+  - ansible_collections
+  - .git

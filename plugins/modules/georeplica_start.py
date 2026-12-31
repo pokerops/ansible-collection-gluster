@@ -1,12 +1,11 @@
-from ansible.module_utils.common.validation import safe_eval
 from ansible.module_utils.basic import AnsibleModule
+from glustercli.cli.georep import start
 from glustercli.cli.utils import GlusterCmdException
-from glustercli.cli.georep import stop
 
 DOCUMENTATION = """
-    module: stop
-    short_description: Custom plugin to stop gluster geo replication sessions
-    description: Custom plugin to stop gluster geo replication sessions
+    module: georeplica_start
+    short_description: Custom plugin to start gluster geo replication sessions
+    description: Custom plugin to start gluster geo replication sessions
     options:
         primary_volume:
             description: Name of the primary volume
@@ -25,10 +24,11 @@ DOCUMENTATION = """
             required: true
             type: str
         force:
-            description: Force gluster geo replication session stop
+            description: Force gluster geo replication session start
             required: false
             type: bool
 """
+
 
 def run_module():
 
@@ -37,13 +37,10 @@ def run_module():
         "secondary_host": {"default": None, "type": "str"},
         "secondary_volume": {"default": None, "type": "str"},
         "secondary_user": {"required": True, "type": "str"},
-        "force": {"default": False, "type": "bool"}
+        "force": {"default": False, "type": "bool"},
     }
 
-    module = AnsibleModule(
-        argument_spec=module_args,
-        supports_check_mode=False
-    )
+    module = AnsibleModule(argument_spec=module_args, supports_check_mode=False)
 
     params = {}
 
@@ -52,19 +49,17 @@ def run_module():
 
     try:
         result = dict(
-            changed=True,
-            msg="Command executed successfully",
-            result=stop(**params)
+            changed=True, msg="Command executed successfully", result=start(**params)
         )
         module.exit_json(**result)
 
     except FileNotFoundError as e:
-        if 'gluster' in str(e):
+        if "gluster" in str(e):
             module.fail_json(
                 changed=False,
                 msg="",
                 stderr="GlusterFS CLI not found: is Gluster installed?",
-                result=""
+                result="",
             )
         else:
             module.fail_json(msg=f"File not found: {str(e)}", changed=False)
@@ -76,11 +71,13 @@ def run_module():
             rc=rc,
             stdout=out,
             stderr=err,
-            changed=False
+            changed=False,
         )
+
 
 def main():
     run_module()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

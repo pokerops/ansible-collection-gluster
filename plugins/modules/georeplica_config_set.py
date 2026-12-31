@@ -1,11 +1,10 @@
-from ansible.module_utils.common.validation import safe_eval
 from ansible.module_utils.basic import AnsibleModule
-from glustercli.cli.utils import georep_execute, GlusterCmdException
+from glustercli.cli.utils import GlusterCmdException, georep_execute
 
 DOCUMENTATION = """
-    module: delete
-    short_description: Custom plugin to delete gluster geo replication sessions
-    description: Custom plugin to delete gluster geo replication sessions
+    module: georeplica_config_set
+    short_description: Custom plugin to manage gluster geo replication configs
+    description: Custom plugin to manage gluster geo replication configs
     options:
         primary_volume:
             description: Name of the primary volume
@@ -23,11 +22,16 @@ DOCUMENTATION = """
             description: Name of the secondary user
             required: true
             type: str
-        reset_sync_time:
-            description: Reset sync time for session
+        key:
+            description: Gluster geo replication key to edit the config
             required: false
-            type: bool
+            type: str
+        value:
+            description: Gluster geo replication value to edit the config
+            required: false
+            type: str
 """
+
 
 def run_module():
 
@@ -36,13 +40,11 @@ def run_module():
         "secondary_host": {"default": None, "type": "str"},
         "secondary_volume": {"default": None, "type": "str"},
         "secondary_user": {"required": True, "type": "str"},
-        "reset_sync_time": {"default": False, "type": "bool"}
+        "key": {"required": True, "type": "str"},
+        "value": {"required": True, "type": "str"},
     }
 
-    module = AnsibleModule(
-        argument_spec=module_args,
-        supports_check_mode=False
-    )
+    module = AnsibleModule(argument_spec=module_args, supports_check_mode=False)
 
     params = {}
 
@@ -51,28 +53,27 @@ def run_module():
     try:
         secondary_target = f"{params['secondary_user']}@{params['secondary_host']}::{params['secondary_volume']}"
         cmd = [
-            params['primary_volume'],
+            params["primary_volume"],
             secondary_target,
-            "delete"
+            "config",
+            params["key"],
+            params["value"],
         ]
-
-        if params['reset_sync_time'] is not None:
-            cmd += ["reset-sync-time"]
 
         result = dict(
             changed=True,
             msg="Command executed successfully",
-            result=georep_execute(cmd)
+            result=georep_execute(cmd),
         )
         module.exit_json(**result)
 
     except FileNotFoundError as e:
-        if 'gluster' in str(e):
+        if "gluster" in str(e):
             module.fail_json(
                 changed=False,
                 msg="",
                 stderr="GlusterFS CLI not found: is Gluster installed?",
-                result=""
+                result="",
             )
         else:
             module.fail_json(msg=f"File not found: {str(e)}", changed=False)
@@ -84,12 +85,13 @@ def run_module():
             rc=rc,
             stdout=out,
             stderr=err,
-            result="",
-            changed=False
+            changed=False,
         )
+
 
 def main():
     run_module()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

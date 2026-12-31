@@ -48,7 +48,7 @@
     - name: Manage tasks within virtualenv
       block:
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"
@@ -148,7 +148,7 @@
     - name: Manage tasks within virtualenv
       block:
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"
@@ -253,7 +253,7 @@
     - name: Manage tasks within virtualenv
       block:
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"
@@ -408,7 +408,7 @@
     - name: Manage tasks within virtualenv
       block:
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"
@@ -485,7 +485,7 @@
     - name: Manage tasks within virtualenv
       block:
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"

@@ -171,7 +171,7 @@
           when: _gluster_server_slaves_all | length == 0
 
         - name: Get gluster geo replication status
-          pokerops.gluster.georeplication.status:
+          pokerops.gluster.georeplica_status:
             secondary_user: "{{ _gluster_user }}"
           vars:
             _gluster_user: "{{ _gluster_georeplica_user.name }}"
